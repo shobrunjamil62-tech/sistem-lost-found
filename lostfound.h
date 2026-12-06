@@ -1,4 +1,5 @@
-// ============================================================
+git config user.name "Nama Anda"
+git config user.email "email-anda@example.com"// ============================================================
 //  lostfound.h
 //  LOST & FOUND KAMPUS - Versi Final (100%)
 //  Multi Linked List Tipe A (Parent - Relasi - Child, M ke N)
