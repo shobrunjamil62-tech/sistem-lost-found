@@ -1,5 +1,4 @@
-git config user.name "Nama Anda"
-git config user.email "email-anda@example.com"// ============================================================
+// ============================================================
 //  lostfound.h
 //  LOST & FOUND KAMPUS - Versi Final (100%)
 //  Multi Linked List Tipe A (Parent - Relasi - Child, M ke N)
@@ -59,6 +58,10 @@ struct Pelapor {
     adrRelasi firstRelasi;     // list relasi milik parent ini
     adrParent next;
 };
+
+// ---------------- Akses awal list (dipakai tampilan web) ----------------
+adrParent awalParent();
+adrChild  awalChild();
 
 // ---------------- Find (g, h, i) ----------------
 adrParent findParent(long long nim);

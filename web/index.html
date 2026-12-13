@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost & Found Kampus</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: #f4f6fb; color: #1f2937; }
+  header { background: #1d4ed8; color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0; font-size: 1.4rem; }
+  header p { margin: 4px 0 0; font-size: .9rem; opacity: .85; }
+  main { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; padding: 20px 24px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section, .kartu { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  h3 { margin: 14px 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+  th { background: #eff3fb; }
+  .kosong { color: #94a3b8; font-style: italic; padding: 8px; }
+  .lencana { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .75rem; background: #e2e8f0; margin: 1px 2px 1px 0; }
+  .hilang { background: #fee2e2; color: #991b1b; }
+  .ditemukan { background: #dcfce7; color: #166534; }
+  .diklaim { background: #dbeafe; color: #1e40af; }
+  details { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 6px; }
+  summary { cursor: pointer; padding: 7px 10px; font-size: .9rem; }
+  form { padding: 4px 10px 10px; }
+  label { display: block; font-size: .78rem; color: #475569; margin-top: 6px; }
+  input, select { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: .9rem; }
+  button { background: #1d4ed8; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; font-size: .88rem; cursor: pointer; margin-top: 8px; }
+  button:hover { background: #1e40af; }
+  .tombol-langsung { display: block; width: 100%; text-align: left; margin: 0 0 6px; background: #fff; color: #1d4ed8; border: 1px solid #1d4ed8; }
+  .tombol-langsung:hover { background: #eff6ff; }
+  #hasil { position: sticky; top: 10px; z-index: 2; border-left: 5px solid #94a3b8; }
+  #hasil.ok { border-left-color: #16a34a; }
+  #hasil.gagal { border-left-color: #dc2626; }
+  #hasil pre { margin: 0; white-space: pre-wrap; font-family: Consolas, monospace; font-size: .85rem; max-height: 260px; overflow: auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Lost &amp; Found Kampus</h1>
+  <p>Multi Linked List Tipe A &middot; Pelapor (parent) &ndash; Laporan (relasi) &ndash; Barang (child)</p>
+</header>
+
+<main>
+  <div>
+    <section>
+      <h2>Daftar Pelapor (List Parent)</h2>
+      <div id="tabelPelapor"></div>
+    </section>
+    <section>
+      <h2>Daftar Barang (List Child)</h2>
+      <div id="tabelBarang"></div>
+    </section>
+  </div>
+
+  <div>
+    <div class="kartu" id="hasil"><pre id="isiHasil">Pilih aksi di bawah, hasilnya tampil di sini.</pre></div>
+    <div id="menu"></div>
+  </div>
+</main>
+
+<script>
+// Daftar aksi: [id (nama endpoint di server), judul, isian]
+// Isian: [nama, label] atau [nama, label, [pilihan...]] untuk dropdown
+const NIM = ['nim', 'NIM pelapor'], ID = ['id', 'ID barang'];
+const JENIS = ['jenis', 'Jenis laporan', ['kehilangan', 'penemuan', 'klaim']];
+const MENU = [
+  ['Tambah data', [
+    ['tambah-pelapor', 'a. Tambah pelapor', [['nim', 'NIM (12 digit)'], ['nama', 'Nama'], ['prodi', 'Prodi'], ['hp', 'No HP']]],
+    ['tambah-barang', 'b. Tambah barang', [['id', 'ID barang'], ['nama', 'Nama barang'], ['kategori', 'Kategori'],
+        ['lokasi', 'Lokasi'], ['tanggal', 'Tanggal (dd-mm-yyyy)'], ['status', 'Status', ['hilang', 'ditemukan', 'diklaim']]]],
+    ['tambah-relasi', 'c. Buat relasi pelapor-barang', [NIM, ID, JENIS]]]],
+  ['Hapus data', [
+    ['hapus-pelapor', 'd. Hapus pelapor', [NIM]],
+    ['hapus-barang', 'e. Hapus barang', [ID]],
+    ['hapus-relasi', 'f. Hapus relasi', [NIM, ID]]]],
+  ['Cari data', [
+    ['cari-pelapor', 'g. Cari pelapor', [NIM]],
+    ['cari-barang', 'h. Cari barang', [ID]],
+    ['cari-relasi', 'i. Cari relasi', [NIM, ID]]]],
+  ['Tampilkan', [
+    ['tampil-semua-pelapor', 'j. Semua pelapor', []],
+    ['tampil-semua-barang', 'k. Semua barang', []],
+    ['tampil-barang-pelapor', 'l. Barang dari pelapor tertentu', [NIM]],
+    ['tampil-pelapor-dan-barang', 'm. Setiap pelapor beserta barangnya', []],
+    ['tampil-barang-dan-pelapor', 'n. Setiap barang beserta pelapornya', []],
+    ['tampil-pelapor-barang', 'o. Pelapor dari barang tertentu', [ID]]]],
+  ['Hitung', [
+    ['hitung-relasi-pelapor', 'p. Jumlah relasi setiap pelapor', []],
+    ['hitung-relasi-barang', 'q. Jumlah relasi barang tertentu', [ID]],
+    ['hitung-tanpa-relasi', 'r. Jumlah barang tanpa relasi', []]]],
+  ['Edit relasi', [
+    ['edit-relasi', 's. Ganti barang dari pelapor', [NIM, ['idLama', 'ID barang lama'], ['idBaru', 'ID barang baru']]]]],
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- Menu aksi (dibuat dari daftar MENU) ----------
+function buatMenu() {
+  let html = '';
+  for (const [grup, daftar] of MENU) {
+    html += `<h3>${grup}</h3>`;
+    for (const [id, judul, isian] of daftar) {
+      if (isian.length === 0) {                       // tanpa isian: tombol langsung
+        html += `<button class="tombol-langsung" onclick="jalankan('${id}')">${judul}</button>`;
+        continue;
+      }
+      const kolom = isian.map(([nama, label, pilihan]) => pilihan
+        ? `<label>${label}<select name="${nama}">${pilihan.map(p => `<option>${p}</option>`).join('')}</select></label>`
+        : `<label>${label}<input name="${nama}" autocomplete="off"></label>`).join('');
+      html += `<details><summary>${judul}</summary>
+        <form onsubmit="jalankan('${id}', this); return false;">${kolom}<button>Jalankan</button></form></details>`;
+    }
+  }
+  document.getElementById('menu').innerHTML = html;
+}
+
+// ---------- Kirim aksi ke server ----------
+async function jalankan(id, form) {
+  const data = form ? new URLSearchParams(new FormData(form)) : new URLSearchParams();
+  const res = await fetch('/api/' + id, { method: 'POST', body: data });
+  const j = await res.json();
+  document.getElementById('isiHasil').textContent = j.pesan;
+  document.getElementById('hasil').className = 'kartu ' + (j.ok ? 'ok' : 'gagal');
+  muatData();
+}
+
+// ---------- Tabel pelapor dan barang ----------
+function tabel(kolom, baris, kosong) {
+  if (baris.length === 0) return `<div class="kosong">${kosong}</div>`;
+  return `<table><tr>${kolom.map(k => `<th>${k}</th>`).join('')}</tr>` +
+    baris.map(b => `<tr>${b.map(sel => `<td>${sel}</td>`).join('')}</tr>`).join('') + '</table>';
+}
+
+async function muatData() {
+  const d = await (await fetch('/api/data')).json();
+  document.getElementById('tabelPelapor').innerHTML = tabel(
+    ['NIM', 'Nama', 'Prodi', 'No HP', 'Laporan (relasi)'],
+    d.pelapor.map(p => [p.nim, esc(p.nama), esc(p.prodi), esc(p.hp),
+      p.relasi.map(r => `<span class="lencana">${esc(r.jenis)}: ${r.id} ${esc(r.nama)}</span>`).join('') || '-']),
+    'Belum ada pelapor.');
+  document.getElementById('tabelBarang').innerHTML = tabel(
+    ['ID', 'Nama', 'Kategori', 'Lokasi', 'Tanggal', 'Status'],
+    d.barang.map(b => [b.id, esc(b.nama), esc(b.kategori), esc(b.lokasi), esc(b.tanggal),
+      `<span class="lencana ${esc(b.status)}">${esc(b.status)}</span>`]),
+    'Belum ada barang.');
+}
+
+buatMenu();
+muatData();
+</script>
+</body>
+</html>

@@ -14,6 +14,10 @@ using namespace std;
 static adrParent headParent = NULL;
 static adrChild  headChild  = NULL;
 
+// ---------------- Akses awal list ----------------
+adrParent awalParent() { return headParent; }
+adrChild  awalChild()  { return headChild; }
+
 // ---------------- Find (g, h, i) ----------------
 adrParent findParent(long long nim) {                                // g
     for (adrParent p = headParent; p != NULL; p = p->next)
